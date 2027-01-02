@@ -49,7 +49,7 @@ jobs:
       - name: Confirmar revisão validada e destino
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node -e "if(require('./wix.config.json').siteId !== '10c91955-d324-4ebc-921a-8f7fea89a186') throw Error('Destino diferente da prévia da Help')"
+          node -e "if(require('./wix.config.json').siteId !== '6ccebbd6-ee7b-4b81-ba6b-5a76e6711265') throw Error('Destino diferente do site oficial da Help')"
       - run: npm ci --no-audit --no-fund
       - name: Autenticar no Wix
         env:
