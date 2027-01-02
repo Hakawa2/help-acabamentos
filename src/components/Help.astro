@@ -13,5 +13,8 @@ const description = stone ? "Compare pedras para ilhas, bancadas e lavatórios s
 <title>{title}</title><meta name="description" content={description}/>
 <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
 <meta property="og:image" content={new URL(stone?'/help/STONE0.webp':'/help/FACADE.jpeg',Astro.url).href.replace(/^http:/,"https:")}/>
-<link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/help/help.css" is:inline/>
+<link rel="icon" type="image/png" sizes="32x32" href="/help/mark-32.png"/>
+<link rel="icon" type="image/svg+xml" sizes="any" href="/help/mark.svg"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/help/mark-180.png"/>
+<link rel="stylesheet" href="/help/help.css" is:inline/>
 </head><body data-whatsapp={whatsapp}><Fragment set:html={page}/><script is:inline src="/help/site.js"></script></body></html>
