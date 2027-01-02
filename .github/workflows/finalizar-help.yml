@@ -1,0 +1,32 @@
+name: Finalizar migração Help
+on:
+  push:
+    branches: [ops/finalizar-help-1]
+    paths: [.github/workflows/finalizar-help.yml]
+permissions:
+  contents: read
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: help-wix
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: |
+          node -e "if(require('./wix.config.json').siteId !== '10c91955-d324-4ebc-921a-8f7fea89a186') process.exit(1)"
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Autenticar
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: npx wix login --api-key "$WIX_API_KEY"
+      - run: npx wix finalize-migration
+      - name: Conferir IDs públicos
+        if: always()
+        run: |
+          node -e "const {appId,siteId}=require('./wix.config.json'); console.log({appId,siteId}); if(siteId !== '6ccebbd6-ee7b-4b81-ba6b-5a76e6711265') process.exit(1)"
