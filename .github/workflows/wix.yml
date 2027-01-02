@@ -1,0 +1,65 @@
+name: Help Wix
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Compilar sem credenciais
+        run: npm run build && test -s dist/_wix/app-manifest.json
+        env:
+          WIX_CLIENT_ID: 70f84431-0098-4045-8ed4-01e8a04a08b1
+          WIX_CLOUD_PROVIDER: KUBERNETES
+          WIX_CLIENT_INSTANCE_ID: set-at-release
+          WIX_CLIENT_PUBLIC_KEY: set-at-release
+          WIX_CLIENT_SECRET: set-at-release
+  publicar:
+    needs: validar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: help-wix
+      cancel-in-progress: false
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Confirmar revisão validada e destino
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e "if(require('./wix.config.json').siteId !== '10c91955-d324-4ebc-921a-8f7fea89a186') throw Error('Destino diferente da prévia da Help')"
+      - run: npm ci --no-audit --no-fund
+      - name: Autenticar no Wix
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          if [ -z "$WIX_API_KEY" ]; then
+            echo "::error::Cadastre WIX_API_KEY nos secrets do GitHub Actions."
+            exit 1
+          fi
+          npm exec -- wix login --api-key "$WIX_API_KEY"
+      - run: npm exec -- wix env pull
+      - run: npm run build
+      - run: npm exec -- wix release --comment "GitHub $GITHUB_SHA"

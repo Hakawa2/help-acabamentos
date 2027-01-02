@@ -1,0 +1,17 @@
+---
+import { whatsapp } from '../contato.json';
+import template from './help.html?raw';
+const phone = whatsapp.replace(/^55(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3');
+const page = template.replace('{{telefone}}', phone);
+const {stone = false} = Astro.props;
+const title = stone ? "Marmoraria em Campinas | Help" : "Help Acabamentos e Marmoraria | Obras e reformas em Campinas";
+const description = stone ? "Compare pedras para ilhas, bancadas e lavatórios sob medida. Solicite um orçamento de marmoraria em Sousas, Campinas." : "Construção, gestão de obras e marmoraria em Sousas e região de Campinas. Veja projetos, compare pedras e solicite um orçamento pelo WhatsApp.";
+---
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title><meta name="description" content={description}/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:image" content={new URL(stone?'/help/STONE0.webp':'/help/FACADE.jpeg',Astro.url).href.replace(/^http:/,"https:")}/>
+<link rel="icon" href="/favicon.svg"/><link rel="stylesheet" href="/help/help.css" is:inline/>
+</head><body data-whatsapp={whatsapp}><Fragment set:html={page}/><script is:inline src="/help/site.js"></script></body></html>
